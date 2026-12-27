@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kağıt Pub — Vamos Bien | Mini Bar Oyunları</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c0b;
+      --card: #151412;
+      --card-elevated: #1c1b18;
+      --text: #f5f2eb;
+      --muted: #a69f91;
+      --border: rgba(245, 242, 235, 0.22);
+      --border-strong: rgba(245, 242, 235, 0.55);
+      --accent: #f5f2eb;
+      --accent-dark: #0c0c0b;
+      --gold-subtle: #c8b692;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background-image: radial-gradient(circle at top, #1b1915 0%, #0c0c0b 60%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 16px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header & Logo */
+    .brand-header {
+      text-align: center;
+      padding: 18px 14px 14px;
+      border: 1px solid var(--border);
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0) 100%);
+    }
+    .brand-header::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(245, 242, 235, 0.12);
+      pointer-events: none;
+    }
+    .tree-icon {
+      width: 58px;
+      height: 52px;
+      margin: 0 auto 2px;
+      display: block;
+      fill: var(--text);
+      opacity: 0.92;
+    }
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 3.1rem;
+      font-weight: 600;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .brand-address {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-subtle);
+      margin-top: 8px;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--card);
+      padding: 5px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 10px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--text);
+      color: var(--accent-dark);
+      border-color: var(--text);
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.22s ease;
+    }
+    .panel.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 18px 16px;
+      position: relative;
+    }
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      margin: 0 0 12px;
+      color: var(--text);
+      border-bottom: 1px solid rgba(245, 242, 235, 0.14);
+      padding-bottom: 8px;
+    }
+
+    /* Wheel */
+    .wheel-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 8px auto 14px;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--gold-subtle);
+      z-index: 10;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+    }
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3px solid var(--border-strong);
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--text);
+      background: var(--text);
+      color: var(--accent-dark);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      width: auto;
+    }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px dashed var(--gold-subtle);
+      text-align: center;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--gold-subtle);
+    }
+
+    /* Inputs & Chips */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: #0c0c0b;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    /* Category Pills */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .pill {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--text);
+      color: var(--accent-dark);
+      border-color: var(--text);
+    }
+
+    .drink-display {
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px solid var(--border);
+      background: #0f0e0c;
+      margin-bottom: 14px;
+    }
+    .drink-cat {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-subtle);
+      margin-bottom: 8px;
+    }
+    .drink-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.3rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+    .drink-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* Dice */
+    .dice-stage {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 28px 0;
+    }
+    .die {
+      width: 96px;
+      height: 96px;
+      background: var(--text);
+      color: var(--accent-dark);
+      border-radius: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 14px;
+      gap: 4px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      transition: transform 0.25s ease;
+    }
+    .die.rolling {
+      animation: shake 0.45s ease-in-out infinite;
+    }
+    @keyframes shake {
+      0% { transform: rotate(0deg) scale(1.04); }
+      25% { transform: rotate(-12deg) scale(1.08); }
+      50% { transform: rotate(12deg) scale(1.04); }
+      75% { transform: rotate(-8deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .pip {
+      width: 14px;
+      height: 14px;
+      background: var(--accent-dark);
+      border-radius: 50%;
+      margin: auto;
+      opacity: 0;
+    }
+    .pip.on { opacity: 1; }
+
+    /* UNO Card */
+    .uno-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .uno-card {
+      width: 230px;
+      height: 330px;
+      border-radius: 18px;
+      background: #141414;
+      border: 6px solid var(--text);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.75);
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+    .uno-card.light {
+      background: var(--text);
+      color: #111110;
+      border-color: #111110;
+      outline: 2px solid var(--text);
+    }
+    .uno-card.gold {
+      background: #1e1b15;
+      color: var(--gold-subtle);
+      border-color: var(--gold-subtle);
+    }
+    .uno-corner {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .uno-corner.bottom {
+      text-align: right;
+      transform: rotate(180deg);
+    }
+    .uno-center {
+      text-align: center;
+      padding: 10px 6px;
+      border: 1.5px solid currentColor;
+      border-radius: 50% / 38%;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+    .uno-badge {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .uno-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 0 6px;
+    }
+    .uno-sub {
+      font-size: 0.72rem;
+      opacity: 0.75;
+      font-style: italic;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="brand-header">
+      <svg class="tree-icon" viewBox="0 0 120 100" aria-hidden="true">
+        <path d="M58 92 C58 76, 56 64, 52 54 C46 52, 34 48, 28 38 C20 39, 12 33, 14 24 C10 18, 17 9, 26 12 C32 4, 46 3, 52 10 C58 2, 74 2, 80 10 C89 6, 100 13, 98 22 C107 25, 108 38, 97 41 C93 49, 81 53, 72 52 C68 62, 65 75, 66 92 Z" opacity="0.22"/>
+        <path d="M57 94 L57 62 C52 55 42 52 36 46 M63 94 L63 59 C69 52 79 49 85 43 M60 68 L60 40 M50 48 L43 32 M70 46 L78 31 M60 42 L56 26 M60 42 L67 27" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <circle cx="32" cy="34" r="9"/><circle cx="44" cy="24" r="10"/><circle cx="59" cy="18" r="11"/>
+        <circle cx="75" cy="23" r="10"/><circle cx="88" cy="33" r="9"/><circle cx="49" cy="35" r="8"/>
+        <circle cx="71" cy="35" r="8"/><circle cx="23" cy="28" r="6"/><circle cx="96" cy="28" r="6"/>
+      </svg>
+      <h1 class="brand-title">kağıt</h1>
+      <div class="brand-sub">— vamos bien —</div>
+      <div class="brand-address">Bekar St. No:14 • @pubkagit</div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="wheel">Kim Öder?</button>
+      <button class="tab-btn" data-tab="drinks">Ne İçelim?</button>
+      <button class="tab-btn" data-tab="dice">Zar</button>
+      <button class="tab-btn" data-tab="uno">UNO</button>
+    </nav>
+
+    <!-- 1. KİM ISMARLIYOR? -->
+    <section id="tab-wheel" class="panel active">
+      <div class="card">
+        <h2 class="card-title">Bu Turu Kim Ismarlıyor?</h2>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheelCanvas" width="320" height="320"></canvas>
+        </div>
+        <button class="btn" id="spinBtn">Çarkı Çevir</button>
+        <div class="result-box" id="wheelResult">Masadakileri ekle ve çevir!</div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Masadakiler</h2>
+        <div class="input-row">
+          <input type="text" id="playerInput" placeholder="İsim ekle (ör. Almira)" maxlength="18" />
+          <button class="btn btn-sm" id="addPlayerBtn">Ekle</button>
+        </div>
+        <div class="chip-list" id="playerList"></div>
+      </div>
+    </section>
+
+    <!-- 2. NE İÇELİM? (KAĞIT MENÜ) -->
+    <section id="tab-drinks" class="panel">
+      <div class="card">
+        <h2 class="card-title">Kağıt Menüden Rastgele Seç</h2>
+        <div class="pill-row" id="drinkCats">
+          <button class="pill active" data-cat="Tümü">Tümü</button>
+          <button class="pill" data-cat="Signature">Signature</button>
+          <button class="pill" data-cat="Kokteyl">Kokteyl</button>
+          <button class="pill" data-cat="Bira">Bira</button>
+          <button class="pill" data-cat="Shot">Shot</button>
+          <button class="pill" data-cat="Viski & Şarap">Viski & Şarap</button>
+          <button class="pill" data-cat="Soft">Soft</button>
+        </div>
+
+        <div class="drink-display">
+          <div class="drink-cat" id="drinkCatLabel">Signature Cocktails</div>
+          <h3 class="drink-name" id="drinkName">Kağıt</h3>
+          <div class="drink-desc" id="drinkDesc">Absolut, Garrone Triple Sec, Archers, Pineapple Juice, Lemon Juice</div>
+        </div>
+
+        <button class="btn" id="randomDrinkBtn">Bana Bir Şey Seç</button>
+      </div>
+    </section>
+
+    <!-- 3. ZAR -->
+    <section id="tab-dice" class="panel">
+      <div class="card">
+        <h2 class="card-title">Masa Zarı</h2>
+        <div class="pill-row">
+          <button class="pill active" id="oneDieBtn">Tek Zar</button>
+          <button class="pill" id="twoDiceBtn">Çift Zar</button>
+        </div>
+
+        <div class="dice-stage">
+          <div class="die" id="die1"></div>
+          <div class="die" id="die2" style="display:none;"></div>
+        </div>
+
+        <button class="btn" id="rollBtn">Zar At</button>
+        <div class="result-box" id="diceResult">At bakalım şansına ne gelecek!</div>
+      </div>
+    </section>
+
+    <!-- 4. KAĞIT UNO -->
+    <section id="tab-uno" class="panel">
+      <div class="card">
+        <h2 class="card-title">Kağıt Pub UNO</h2>
+        <div class="uno-stage">
+          <div class="uno-card" id="unoCard">
+            <div class="uno-corner" id="unoTop">K</div>
+            <div class="uno-center">
+              <div class="uno-badge" id="unoBadge">UNO</div>
+              <div class="uno-text" id="unoText">Kart çekmek için dokun!</div>
+              <div class="uno-sub" id="unoSub">Bekar St. No:14</div>
+            </div>
+            <div class="uno-corner bottom" id="unoBottom">K</div>
+          </div>
+          <button class="btn" id="drawUnoBtn">Kart Çek</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">Kağıt Pub — Siyah & Beyaz Masa Oyunu</div>
+  </div>
+
+  <script>
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // --- 1. WHEEL ---
+    let players = JSON.parse(localStorage.getItem('kagit_players')) || ['Almira', 'Deniz', 'İrem', 'Kerem'];
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const ctx = wheelCanvas.getContext('2d');
+    const playerInput = document.getElementById('playerInput');
+    const playerList = document.getElementById('playerList');
+    const wheelResult = document.getElementById('wheelResult');
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    const palette = ['#f5f2eb', '#181715', '#c8b692', '#262420'];
+    const textColors = ['#0c0c0b', '#f5f2eb', '#0c0c0b', '#f5f2eb'];
+
+    function savePlayers() {
+      localStorage.setItem('kagit_players', JSON.stringify(players));
+    }
+
+    function renderPlayers() {
+      playerList.innerHTML = '';
+      players.forEach((name, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.innerHTML = `<span>${name}</span><button aria-label="Sil">&times;</button>`;
+        chip.querySelector('button').addEventListener('click', () => {
+          if (players.length <= 2) {
+            wheelResult.textContent = 'En az 2 kişi olmalı!';
+            return;
+          }
+          players.splice(idx, 1);
+          savePlayers();
+          renderPlayers();
+          drawWheel();
+        });
+        playerList.appendChild(chip);
+      });
+    }
+
+    function drawWheel() {
+      const size = wheelCanvas.width;
+      const center = size / 2;
+      const radius = center - 4;
+      ctx.clearRect(0, 0, size, size);
+
+      if (!players.length) return;
+      const arc = (2 * Math.PI) / players.length;
+
+      players.forEach((name, i) => {
+        const start = currentAngle + i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+        ctx.strokeStyle = '#0c0c0b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = textColors[i % textColors.length];
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText(name, radius - 18, 6);
+        ctx.restore();
+      });
+
+      // Center pin
+      ctx.beginPath();
+      ctx.arc(center, center, 16, 0, 2 * Math.PI);
+      ctx.fillStyle = '#0c0c0b';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#c8b692';
+      ctx.stroke();
+    }
+
+    document.getElementById('addPlayerBtn').addEventListener('click', addPlayer);
+    playerInput.addEventListener('keypress', e => { if (e.key === 'Enter') addPlayer(); });
+
+    function addPlayer() {
+      const val = playerInput.value.trim();
+      if (!val) return;
+      players.push(val);
+      playerInput.value = '';
+      savePlayers();
+      renderPlayers();
+      drawWheel();
+    }
+
+    document.getElementById('spinBtn').addEventListener('click', () => {
+      if (isSpinning || players.length < 2) return;
+      isSpinning = true;
+      wheelResult.textContent = 'Dönüyor...';
+
+      const spinDuration = 3200;
+      const extraRotation = (Math.random() * 4 + 5) * 2 * Math.PI;
+      const startAngle = currentAngle;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / spinDuration, 1);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        currentAngle = startAngle + extraRotation * easeOut;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          const arc = (2 * Math.PI) / players.length;
+          const normalized = ((1.5 * Math.PI - currentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+          const winnerIndex = Math.floor(normalized / arc) % players.length;
+          wheelResult.textContent = `Turu ısmarlayan: ${players[winnerIndex]}!`;
+        }
+      }
+      requestAnimationFrame(animate);
+    });
+
+    renderPlayers();
+    drawWheel();
+
+    // --- 2. DRINKS (REAL KAĞIT MENU, NO PRICES) ---
+    const menuItems = [
+      // Signature
+      { name: 'Kağıt', cat: 'Signature', desc: 'Absolut, Garrone Triple Sec, Archers, Pineapple Juice, Lemon Juice' },
+      { name: 'Rosa', cat: 'Signature', desc: 'Bumbu, Lemon Juice, Sugar Syrup, S&S Mix, Tarçın' },
+      { name: 'Socrates', cat: 'Signature', desc: 'Absolut, Bakers, Kahlua, Milk, Banana Syrup' },
+      { name: 'Layka', cat: 'Signature', desc: 'Absolut, Malibu, Pineapple Juice, S&S Mix' },
+      { name: 'Vamos', cat: 'Signature', desc: 'Acı biberle demlenmiş Olmeca Silver, S&S Mix, Peach Juice' },
+      { name: 'Zico', cat: 'Signature', desc: 'Beefeater, Archers, S&S Mix, Lemon Juice, Strawberry Syrup, Sprite' },
+      { name: 'Miniki', cat: 'Signature', desc: 'Beefeater, Kuzukulağı, S&S Mix' },
+      // Kokteyl
+      { name: 'Long Island', cat: 'Kokteyl', desc: 'Absolut, Beefeater, Havana, Olmeca Silver, Garrone Triple Sec, S&S Mix, Cola' },
+      { name: 'Lynchburg', cat: 'Kokteyl', desc: "Ballantine's, Garrone Triple Sec, S&S Mix, Sprite" },
+      { name: 'Margarita', cat: 'Kokteyl', desc: 'Olmeca Silver, Garrone Triple Sec' },
+      { name: 'Cuba Libre', cat: 'Kokteyl', desc: 'Havana, Lime, Cola' },
+      { name: 'White/Black Russian', cat: 'Kokteyl', desc: 'Klasik kahve likörlü kokteyl' },
+      { name: 'Mojito', cat: 'Kokteyl', desc: 'Havana, Lemon Juice, Mineral Water' },
+      { name: 'Cin Fizz', cat: 'Kokteyl', desc: 'Beefeater, Mineral Water, Lemon Juice, Powdered Sugar' },
+      { name: 'Cin Tonik / Soda', cat: 'Kokteyl', desc: 'Beefeater, Tonic / Mineral Water' },
+      { name: 'Absolut Votka', cat: 'Kokteyl', desc: 'Klasik servis' },
+      { name: 'Whiskey Sour', cat: 'Kokteyl', desc: "Ballantine's, S&S Mix, Lemon Juice, Sugar Syrup" },
+      { name: 'Negroni', cat: 'Kokteyl', desc: 'Beefeater, Garrone Bitter, Garrone Rosso' },
+      { name: 'Espresso Martini', cat: 'Kokteyl', desc: 'Absolut, Kahlua, Espresso' },
+      { name: 'Cosmopolitan', cat: 'Kokteyl', desc: 'Absolut, Archers, Garrone Triple Sec, Lemon Juice, Cranberry Juice' },
+      { name: 'Aperol Spritz', cat: 'Kokteyl', desc: 'Ferah İtalyan klasiği' },
+      { name: 'Limoncello Spritz', cat: 'Kokteyl', desc: 'Limon ferahlığı' },
+      { name: 'Spicy Margarita', cat: 'Kokteyl', desc: 'Acılı Olmeca, Garrone Triple Sec, Lemon Juice' },
+      { name: 'Jager Bomb', cat: 'Kokteyl', desc: 'Jägermeister & enerji içeceği' },
+      // Bira
+      { name: 'Tuborg 50cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Tuborg 30cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Blanc 50cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Bavyera 100cl (Fıçı)', cat: 'Bira', desc: 'Litrelik efsane' },
+      { name: 'Guinness 50cl (Fıçı)', cat: 'Bira', desc: 'Stout klasiği' },
+      { name: 'Carlsberg 50cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Stella 50cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Tuborg Filtresiz 50cl', cat: 'Bira', desc: 'Şişe Bira' },
+      { name: 'Carlsberg Luna 50cl', cat: 'Bira', desc: 'Şişe Bira' },
+      { name: 'Weihenstephaner', cat: 'Bira', desc: 'Buğday birası — Şişe' },
+      { name: 'Sol', cat: 'Bira', desc: 'Şişe Bira' },
+      { name: 'Desperados', cat: 'Bira', desc: 'Şişe Bira' },
+      // Shot
+      { name: 'Taşkışla', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Ayazağa', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Santral', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Yıldız', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Beyazıt', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Boun', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Olmeca Silver', cat: 'Shot', desc: 'Tekila Shot' },
+      { name: 'Olmeca Gold', cat: 'Shot', desc: 'Tekila Shot' },
+      { name: 'Jagermeister', cat: 'Shot', desc: 'Buz gibi shot' },
+      { name: 'Jameson', cat: 'Shot', desc: 'Viski Shot' },
+      { name: 'Limoncello', cat: 'Shot', desc: 'İtalyan shot' },
+      { name: 'Bumbu', cat: 'Shot', desc: 'Rom Shot' },
+      // Viski & Şarap
+      { name: 'Jameson', cat: 'Viski & Şarap', desc: 'Viski' },
+      { name: 'Chivas 12 Y', cat: 'Viski & Şarap', desc: 'Viski' },
+      { name: "Ballantine's", cat: 'Viski & Şarap', desc: 'Viski' },
+      { name: 'Asmadan Kırmızı', cat: 'Viski & Şarap', desc: 'Şarap — Kadeh / Şişe' },
+      { name: 'Angora Beyaz', cat: 'Viski & Şarap', desc: 'Şarap — Kadeh / Şişe' },
+      { name: 'Angora Rose', cat: 'Viski & Şarap', desc: 'Şarap — Kadeh / Şişe' },
+      // Soft
+      { name: 'Churchill', cat: 'Soft', desc: 'Tuzlu limonlu soda' },
+      { name: 'Moctail', cat: 'Soft', desc: 'Alkolsüz kokteyl' },
+      { name: 'Alkolsüz Mojito', cat: 'Soft', desc: 'Nane & limon ferahlığı' },
+      { name: 'Soda', cat: 'Soft', desc: 'Soft' },
+      { name: 'Redbull', cat: 'Soft', desc: 'Enerji içeceği' }
+    ];
+
+    let activeCat = 'Tümü';
+    document.querySelectorAll('#drinkCats .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#drinkCats .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        activeCat = p.dataset.cat;
+      });
+    });
+
+    document.getElementById('randomDrinkBtn').addEventListener('click', () => {
+      const pool = activeCat === 'Tümü' ? menuItems : menuItems.filter(i => i.cat === activeCat);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('drinkCatLabel').textContent = pick.cat;
+      document.getElementById('drinkName').textContent = pick.name;
+      document.getElementById('drinkDesc').textContent = pick.desc;
+    });
+
+    // --- 3. DICE ---
+    const pipMap = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+    let diceCount = 1;
+    const die1 = document.getElementById('die1');
+    const die2 = document.getElementById('die2');
+    const diceResult = document.getElementById('diceResult');
+
+    function buildDie(el, val) {
+      el.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const pip = document.createElement('div');
+        pip.className = 'pip' + (pipMap[val].includes(i) ? ' on' : '');
+        el.appendChild(pip);
+      }
+    }
+    buildDie(die1, 6);
+    buildDie(die2, 1);
+
+    document.getElementById('oneDieBtn').addEventListener('click', e => {
+      diceCount = 1;
+      e.target.classList.add('active');
+      document.getElementById('twoDiceBtn').classList.remove('active');
+      die2.style.display = 'none';
+    });
+    document.getElementById('twoDiceBtn').addEventListener('click', e => {
+      diceCount = 2;
+      e.target.classList.add('active');
+      document.getElementById('oneDieBtn').classList.remove('active');
+      die2.style.display = 'grid';
+    });
+
+    document.getElementById('rollBtn').addEventListener('click', () => {
+      die1.classList.add('rolling');
+      if (diceCount === 2) die2.classList.add('rolling');
+      diceResult.textContent = 'Atılıyor...';
+
+      setTimeout(() => {
+        const v1 = Math.floor(Math.random() * 6) + 1;
+        const v2 = Math.floor(Math.random() * 6) + 1;
+        buildDie(die1, v1);
+        die1.classList.remove('rolling');
+        if (diceCount === 2) {
+          buildDie(die2, v2);
+          die2.classList.remove('rolling');
+          diceResult.textContent = `Toplam: ${v1 + v2} (${v1} + ${v2})`;
+        } else {
+          diceResult.textContent = `Gelen Zar: ${v1}`;
+        }
+      }, 500);
+    });
+
+    // --- 4. KAĞIT UNO ---
+    const unoDeck = [
+      { corner: '+2', badge: '+2', text: 'Sağındaki 2 yudum alır!', sub: 'İstersen birini başkasına devret', theme: '' },
+      { corner: '+4', badge: '+4', text: 'Masa kuralı! Herkes 1 yudum, seçtiğin kişi 4 yudum.', sub: 'Wild Kağıt', theme: 'gold' },
+      { corner: '⇄', badge: '⇄', text: 'Yön Değişti! Sıra diğer tarafa döner.', sub: 'Reverse', theme: 'light' },
+      { corner: '⊘', badge: '⊘', text: 'Sıranı Atla! Ama bir sonraki tur tek elinle iç.', sub: 'Skip', theme: '' },
+      { corner: '★', badge: 'YILDIZ', text: 'İçmeyenler Yıldız shot siparişi konuşur!', sub: 'Kampüs Özel', theme: 'gold' },
+      { corner: 'K', badge: 'KAĞIT', text: 'Herkes bardağını kaldırır: Vamos Bien!', sub: 'Masa Şerefine', theme: 'light' },
+      { corner: 'S', badge: 'SHOT', text: 'Taşkışla, Ayazağa, Santral, Yıldız, Beyazıt, Boun... Birini seç!', sub: 'Shot Ruleti', theme: 'gold' },
+      { corner: '2x', badge: 'ŞELALE', text: 'Sen başlayana kadar herkes içer, senden önce duramazlar.', sub: 'Waterfall', theme: '' },
+      { corner: '?', badge: 'DOĞRULUK', text: 'Masadaki en gizli itirafını söyle ya da 3 yudum al.', sub: 'Cesaret veya Yudum', theme: 'light' },
+      { corner: 'M', badge: 'İKİZ', text: 'Bir arkadaşını seç; 1 tur boyunca o ne zaman içerse sen de iç.', sub: 'Buddy Card', theme: '' },
+      { corner: '0', badge: '0', text: 'Herkes telefonunu masanın ortasına bırakır; ilk bakan turu öder!', sub: 'Anı Yaşa', theme: 'gold' },
+      { corner: '7', badge: '7', text: 'İlk elini kaldıran kurtulur, en son kaldıran 2 yudum alır!', sub: 'Refleks Kartı', theme: 'light' }
+    ];
+
+    function drawUno() {
+      const card = unoDeck[Math.floor(Math.random() * unoDeck.length)];
+      const el = document.getElementById('unoCard');
+      el.className = 'uno-card ' + card.theme;
+      el.style.transform = 'scale(0.95) rotate(-2deg)';
+      setTimeout(() => { el.style.transform = 'scale(1) rotate(0deg)'; }, 120);
+      document.getElementById('unoTop').textContent = card.corner;
+      document.getElementById('unoBottom').textContent = card.corner;
+      document.getElementById('unoBadge').textContent = card.badge;
+      document.getElementById('unoText').textContent = card.text;
+      document.getElementById('unoSub').textContent = card.sub;
+    }
+
+    document.getElementById('drawUnoBtn').addEventListener('click', drawUno);
+    document.getElementById('unoCard').addEventListener('click', drawUno);
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kağıt Pub — Vamos Bien | Mini Bar Oyunları</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c0b;
+      --card: #151412;
+      --card-elevated: #1c1b18;
+      --text: #f5f2eb;
+      --muted: #a69f91;
+      --border: rgba(245, 242, 235, 0.22);
+      --border-strong: rgba(245, 242, 235, 0.55);
+      --accent: #f5f2eb;
+      --accent-dark: #0c0c0b;
+      --gold-subtle: #c8b692;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background-image: radial-gradient(circle at top, #1b1915 0%, #0c0c0b 60%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 16px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header & Logo */
+    .brand-header {
+      text-align: center;
+      padding: 18px 14px 14px;
+      border: 1px solid var(--border);
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0) 100%);
+    }
+    .brand-header::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(245, 242, 235, 0.12);
+      pointer-events: none;
+    }
+    .tree-icon {
+      width: 58px;
+      height: 52px;
+      margin: 0 auto 2px;
+      display: block;
+      fill: var(--text);
+      opacity: 0.92;
+    }
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 3.1rem;
+      font-weight: 600;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .brand-address {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-subtle);
+      margin-top: 8px;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--card);
+      padding: 5px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 10px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--text);
+      color: var(--accent-dark);
+      border-color: var(--text);
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.22s ease;
+    }
+    .panel.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 18px 16px;
+      position: relative;
+    }
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      margin: 0 0 12px;
+      color: var(--text);
+      border-bottom: 1px solid rgba(245, 242, 235, 0.14);
+      padding-bottom: 8px;
+    }
+
+    /* Wheel */
+    .wheel-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 8px auto 14px;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--gold-subtle);
+      z-index: 10;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+    }
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3px solid var(--border-strong);
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--text);
+      background: var(--text);
+      color: var(--accent-dark);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      width: auto;
+    }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px dashed var(--gold-subtle);
+      text-align: center;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--gold-subtle);
+    }
+
+    /* Inputs & Chips */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: #0c0c0b;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    /* Category Pills */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .pill {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--text);
+      color: var(--accent-dark);
+      border-color: var(--text);
+    }
+
+    .drink-display {
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px solid var(--border);
+      background: #0f0e0c;
+      margin-bottom: 14px;
+    }
+    .drink-cat {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-subtle);
+      margin-bottom: 8px;
+    }
+    .drink-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.3rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+    .drink-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* Dice */
+    .dice-stage {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 28px 0;
+    }
+    .die {
+      width: 96px;
+      height: 96px;
+      background: var(--text);
+      color: var(--accent-dark);
+      border-radius: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 14px;
+      gap: 4px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      transition: transform 0.25s ease;
+    }
+    .die.rolling {
+      animation: shake 0.45s ease-in-out infinite;
+    }
+    @keyframes shake {
+      0% { transform: rotate(0deg) scale(1.04); }
+      25% { transform: rotate(-12deg) scale(1.08); }
+      50% { transform: rotate(12deg) scale(1.04); }
+      75% { transform: rotate(-8deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .pip {
+      width: 14px;
+      height: 14px;
+      background: var(--accent-dark);
+      border-radius: 50%;
+      margin: auto;
+      opacity: 0;
+    }
+    .pip.on { opacity: 1; }
+
+    /* UNO Card */
+    .uno-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .uno-card {
+      width: 230px;
+      height: 330px;
+      border-radius: 18px;
+      background: #141414;
+      border: 6px solid var(--text);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.75);
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+    .uno-card.light {
+      background: var(--text);
+      color: #111110;
+      border-color: #111110;
+      outline: 2px solid var(--text);
+    }
+    .uno-card.gold {
+      background: #1e1b15;
+      color: var(--gold-subtle);
+      border-color: var(--gold-subtle);
+    }
+    .uno-corner {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .uno-corner.bottom {
+      text-align: right;
+      transform: rotate(180deg);
+    }
+    .uno-center {
+      text-align: center;
+      padding: 10px 6px;
+      border: 1.5px solid currentColor;
+      border-radius: 50% / 38%;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+    .uno-badge {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .uno-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.3;
+      padding: 0 6px;
+    }
+    .uno-sub {
+      font-size: 0.72rem;
+      opacity: 0.75;
+      font-style: italic;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="brand-header">
+      <svg class="tree-icon" viewBox="0 0 120 100" aria-hidden="true">
+        <path d="M58 92 C58 76, 56 64, 52 54 C46 52, 34 48, 28 38 C20 39, 12 33, 14 24 C10 18, 17 9, 26 12 C32 4, 46 3, 52 10 C58 2, 74 2, 80 10 C89 6, 100 13, 98 22 C107 25, 108 38, 97 41 C93 49, 81 53, 72 52 C68 62, 65 75, 66 92 Z" opacity="0.22"/>
+        <path d="M57 94 L57 62 C52 55 42 52 36 46 M63 94 L63 59 C69 52 79 49 85 43 M60 68 L60 40 M50 48 L43 32 M70 46 L78 31 M60 42 L56 26 M60 42 L67 27" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <circle cx="32" cy="34" r="9"/><circle cx="44" cy="24" r="10"/><circle cx="59" cy="18" r="11"/>
+        <circle cx="75" cy="23" r="10"/><circle cx="88" cy="33" r="9"/><circle cx="49" cy="35" r="8"/>
+        <circle cx="71" cy="35" r="8"/><circle cx="23" cy="28" r="6"/><circle cx="96" cy="28" r="6"/>
+      </svg>
+      <h1 class="brand-title">kağıt</h1>
+      <div class="brand-sub">— vamos bien —</div>
+      <div class="brand-address">Bekar St. No:14 • @pubkagit</div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="wheel">Kim Öder?</button>
+      <button class="tab-btn" data-tab="drinks">Ne İçelim?</button>
+      <button class="tab-btn" data-tab="dice">Zar</button>
+      <button class="tab-btn" data-tab="uno">UNO</button>
+    </nav>
+
+    <!-- 1. KİM ISMARLIYOR? -->
+    <section id="tab-wheel" class="panel active">
+      <div class="card">
+        <h2 class="card-title">Bu Turu Kim Ismarlıyor?</h2>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheelCanvas" width="320" height="320"></canvas>
+        </div>
+        <button class="btn" id="spinBtn">Çarkı Çevir</button>
+        <div class="result-box" id="wheelResult">Masadakileri ekle ve çevir!</div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Masadakiler</h2>
+        <div class="input-row">
+          <input type="text" id="playerInput" placeholder="İsim ekle (ör. Almira)" maxlength="18" />
+          <button class="btn btn-sm" id="addPlayerBtn">Ekle</button>
+        </div>
+        <div class="chip-list" id="playerList"></div>
+      </div>
+    </section>
+
+    <!-- 2. NE İÇELİM? (KAĞIT MENÜ) -->
+    <section id="tab-drinks" class="panel">
+      <div class="card">
+        <h2 class="card-title">Kağıt Menüden Rastgele Seç</h2>
+        <div class="pill-row" id="drinkCats">
+          <button class="pill active" data-cat="Tümü">Tümü</button>
+          <button class="pill" data-cat="Signature">Signature</button>
+          <button class="pill" data-cat="Kokteyl">Kokteyl</button>
+          <button class="pill" data-cat="Bira">Bira</button>
+          <button class="pill" data-cat="Shot">Shot</button>
+          <button class="pill" data-cat="Viski & Şarap">Viski & Şarap</button>
+          <button class="pill" data-cat="Soft">Soft</button>
+        </div>
+
+        <div class="drink-display">
+          <div class="drink-cat" id="drinkCatLabel">Signature Cocktails</div>
+          <h3 class="drink-name" id="drinkName">Kağıt</h3>
+          <div class="drink-desc" id="drinkDesc">Absolut, Garrone Triple Sec, Archers, Pineapple Juice, Lemon Juice</div>
+        </div>
+
+        <button class="btn" id="randomDrinkBtn">Bana Bir Şey Seç</button>
+      </div>
+    </section>
+
+    <!-- 3. ZAR -->
+    <section id="tab-dice" class="panel">
+      <div class="card">
+        <h2 class="card-title">Masa Zarı</h2>
+        <div class="pill-row">
+          <button class="pill active" id="oneDieBtn">Tek Zar</button>
+          <button class="pill" id="twoDiceBtn">Çift Zar</button>
+        </div>
+
+        <div class="dice-stage">
+          <div class="die" id="die1"></div>
+          <div class="die" id="die2" style="display:none;"></div>
+        </div>
+
+        <button class="btn" id="rollBtn">Zar At</button>
+        <div class="result-box" id="diceResult">At bakalım şansına ne gelecek!</div>
+      </div>
+    </section>
+
+    <!-- 4. KAĞIT UNO -->
+    <section id="tab-uno" class="panel">
+      <div class="card">
+        <h2 class="card-title">Kağıt Pub UNO</h2>
+        <div class="uno-stage">
+          <div class="uno-card" id="unoCard">
+            <div class="uno-corner" id="unoTop">K</div>
+            <div class="uno-center">
+              <div class="uno-badge" id="unoBadge">UNO</div>
+              <div class="uno-text" id="unoText">Kart çekmek için dokun!</div>
+              <div class="uno-sub" id="unoSub">Bekar St. No:14</div>
+            </div>
+            <div class="uno-corner bottom" id="unoBottom">K</div>
+          </div>
+          <button class="btn" id="drawUnoBtn">Kart Çek</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">Kağıt Pub — Siyah & Beyaz Masa Oyunu</div>
+  </div>
+
+  <script>
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // --- 1. WHEEL ---
+    let players = JSON.parse(localStorage.getItem('kagit_players')) || ['Almira', 'Deniz', 'İrem', 'Kerem'];
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const ctx = wheelCanvas.getContext('2d');
+    const playerInput = document.getElementById('playerInput');
+    const playerList = document.getElementById('playerList');
+    const wheelResult = document.getElementById('wheelResult');
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    const palette = ['#f5f2eb', '#181715', '#c8b692', '#262420'];
+    const textColors = ['#0c0c0b', '#f5f2eb', '#0c0c0b', '#f5f2eb'];
+
+    function savePlayers() {
+      localStorage.setItem('kagit_players', JSON.stringify(players));
+    }
+
+    function renderPlayers() {
+      playerList.innerHTML = '';
+      players.forEach((name, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.innerHTML = `<span>${name}</span><button aria-label="Sil">&times;</button>`;
+        chip.querySelector('button').addEventListener('click', () => {
+          if (players.length <= 2) {
+            wheelResult.textContent = 'En az 2 kişi olmalı!';
+            return;
+          }
+          players.splice(idx, 1);
+          savePlayers();
+          renderPlayers();
+          drawWheel();
+        });
+        playerList.appendChild(chip);
+      });
+    }
+
+    function drawWheel() {
+      const size = wheelCanvas.width;
+      const center = size / 2;
+      const radius = center - 4;
+      ctx.clearRect(0, 0, size, size);
+
+      if (!players.length) return;
+      const arc = (2 * Math.PI) / players.length;
+
+      players.forEach((name, i) => {
+        const start = currentAngle + i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+        ctx.strokeStyle = '#0c0c0b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = textColors[i % textColors.length];
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText(name, radius - 18, 6);
+        ctx.restore();
+      });
+
+      // Center pin
+      ctx.beginPath();
+      ctx.arc(center, center, 16, 0, 2 * Math.PI);
+      ctx.fillStyle = '#0c0c0b';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#c8b692';
+      ctx.stroke();
+    }
+
+    document.getElementById('addPlayerBtn').addEventListener('click', addPlayer);
+    playerInput.addEventListener('keypress', e => { if (e.key === 'Enter') addPlayer(); });
+
+    function addPlayer() {
+      const val = playerInput.value.trim();
+      if (!val) return;
+      players.push(val);
+      playerInput.value = '';
+      savePlayers();
+      renderPlayers();
+      drawWheel();
+    }
+
+    document.getElementById('spinBtn').addEventListener('click', () => {
+      if (isSpinning || players.length < 2) return;
+      isSpinning = true;
+      wheelResult.textContent = 'Dönüyor...';
+
+      const spinDuration = 3200;
+      const extraRotation = (Math.random() * 4 + 5) * 2 * Math.PI;
+      const startAngle = currentAngle;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / spinDuration, 1);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        currentAngle = startAngle + extraRotation * easeOut;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          const arc = (2 * Math.PI) / players.length;
+          const normalized = ((1.5 * Math.PI - currentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+          const winnerIndex = Math.floor(normalized / arc) % players.length;
+          wheelResult.textContent = `Turu ısmarlayan: ${players[winnerIndex]}!`;
+        }
+      }
+      requestAnimationFrame(animate);
+    });
+
+    renderPlayers();
+    drawWheel();
+
+    // --- 2. DRINKS (REAL KAĞIT MENU, NO PRICES) ---
+    const menuItems = [
+      // Signature
+      { name: 'Kağıt', cat: 'Signature', desc: 'Absolut, Garrone Triple Sec, Archers, Pineapple Juice, Lemon Juice' },
+      { name: 'Rosa', cat: 'Signature', desc: 'Bumbu, Lemon Juice, Sugar Syrup, S&S Mix, Tarçın' },
+      { name: 'Socrates', cat: 'Signature', desc: 'Absolut, Bakers, Kahlua, Milk, Banana Syrup' },
+      { name: 'Layka', cat: 'Signature', desc: 'Absolut, Malibu, Pineapple Juice, S&S Mix' },
+      { name: 'Vamos', cat: 'Signature', desc: 'Acı biberle demlenmiş Olmeca Silver, S&S Mix, Peach Juice' },
+      { name: 'Zico', cat: 'Signature', desc: 'Beefeater, Archers, S&S Mix, Lemon Juice, Strawberry Syrup, Sprite' },
+      { name: 'Miniki', cat: 'Signature', desc: 'Beefeater, Kuzukulağı, S&S Mix' },
+      // Kokteyl
+      { name: 'Long Island', cat: 'Kokteyl', desc: 'Absolut, Beefeater, Havana, Olmeca Silver, Garrone Triple Sec, S&S Mix, Cola' },
+      { name: 'Lynchburg', cat: 'Kokteyl', desc: "Ballantine's, Garrone Triple Sec, S&S Mix, Sprite" },
+      { name: 'Margarita', cat: 'Kokteyl', desc: 'Olmeca Silver, Garrone Triple Sec' },
+      { name: 'Cuba Libre', cat: 'Kokteyl', desc: 'Havana, Lime, Cola' },
+      { name: 'White/Black Russian', cat: 'Kokteyl', desc: 'Klasik kahve likörlü kokteyl' },
+      { name: 'Mojito', cat: 'Kokteyl', desc: 'Havana, Lemon Juice, Mineral Water' },
+      { name: 'Cin Fizz', cat: 'Kokteyl', desc: 'Beefeater, Mineral Water, Lemon Juice, Powdered Sugar' },
+      { name: 'Cin Tonik / Soda', cat: 'Kokteyl', desc: 'Beefeater, Tonic / Mineral Water' },
+      { name: 'Absolut Votka', cat: 'Kokteyl', desc: 'Klasik servis' },
+      { name: 'Whiskey Sour', cat: 'Kokteyl', desc: "Ballantine's, S&S Mix, Lemon Juice, Sugar Syrup" },
+      { name: 'Negroni', cat: 'Kokteyl', desc: 'Beefeater, Garrone Bitter, Garrone Rosso' },
+      { name: 'Espresso Martini', cat: 'Kokteyl', desc: 'Absolut, Kahlua, Espresso' },
+      { name: 'Cosmopolitan', cat: 'Kokteyl', desc: 'Absolut, Archers, Garrone Triple Sec, Lemon Juice, Cranberry Juice' },
+      { name: 'Aperol Spritz', cat: 'Kokteyl', desc: 'Ferah İtalyan klasiği' },
+      { name: 'Limoncello Spritz', cat: 'Kokteyl', desc: 'Limon ferahlığı' },
+      { name: 'Spicy Margarita', cat: 'Kokteyl', desc: 'Acılı Olmeca, Garrone Triple Sec, Lemon Juice' },
+      { name: 'Jager Bomb', cat: 'Kokteyl', desc: 'Jägermeister & enerji içeceği' },
+      // Bira
+      { name: 'Tuborg 50cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Tuborg 30cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Blanc 50cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Bavyera 100cl (Fıçı)', cat: 'Bira', desc: 'Litrelik efsane' },
+      { name: 'Guinness 50cl (Fıçı)', cat: 'Bira', desc: 'Stout klasiği' },
+      { name: 'Carlsberg 50cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Stella 50cl (Fıçı)', cat: 'Bira', desc: 'Fıçı Bira' },
+      { name: 'Tuborg Filtresiz 50cl', cat: 'Bira', desc: 'Şişe Bira' },
+      { name: 'Carlsberg Luna 50cl', cat: 'Bira', desc: 'Şişe Bira' },
+      { name: 'Weihenstephaner', cat: 'Bira', desc: 'Buğday birası — Şişe' },
+      { name: 'Sol', cat: 'Bira', desc: 'Şişe Bira' },
+      { name: 'Desperados', cat: 'Bira', desc: 'Şişe Bira' },
+      // Shot
+      { name: 'Taşkışla', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Ayazağa', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Santral', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Yıldız', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Beyazıt', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Boun', cat: 'Shot', desc: 'Kağıt Özel Shot' },
+      { name: 'Olmeca Silver', cat: 'Shot', desc: 'Tekila Shot' },
+      { name: 'Olmeca Gold', cat: 'Shot', desc: 'Tekila Shot' },
+      { name: 'Jagermeister', cat: 'Shot', desc: 'Buz gibi shot' },
+      { name: 'Jameson', cat: 'Shot', desc: 'Viski Shot' },
+      { name: 'Limoncello', cat: 'Shot', desc: 'İtalyan shot' },
+      { name: 'Bumbu', cat: 'Shot', desc: 'Rom Shot' },
+      // Viski & Şarap
+      { name: 'Jameson', cat: 'Viski & Şarap', desc: 'Viski' },
+      { name: 'Chivas 12 Y', cat: 'Viski & Şarap', desc: 'Viski' },
+      { name: "Ballantine's", cat: 'Viski & Şarap', desc: 'Viski' },
+      { name: 'Asmadan Kırmızı', cat: 'Viski & Şarap', desc: 'Şarap — Kadeh / Şişe' },
+      { name: 'Angora Beyaz', cat: 'Viski & Şarap', desc: 'Şarap — Kadeh / Şişe' },
+      { name: 'Angora Rose', cat: 'Viski & Şarap', desc: 'Şarap — Kadeh / Şişe' },
+      // Soft
+      { name: 'Churchill', cat: 'Soft', desc: 'Tuzlu limonlu soda' },
+      { name: 'Moctail', cat: 'Soft', desc: 'Alkolsüz kokteyl' },
+      { name: 'Alkolsüz Mojito', cat: 'Soft', desc: 'Nane & limon ferahlığı' },
+      { name: 'Soda', cat: 'Soft', desc: 'Soft' },
+      { name: 'Redbull', cat: 'Soft', desc: 'Enerji içeceği' }
+    ];
+
+    let activeCat = 'Tümü';
+    document.querySelectorAll('#drinkCats .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#drinkCats .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        activeCat = p.dataset.cat;
+      });
+    });
+
+    document.getElementById('randomDrinkBtn').addEventListener('click', () => {
+      const pool = activeCat === 'Tümü' ? menuItems : menuItems.filter(i => i.cat === activeCat);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('drinkCatLabel').textContent = pick.cat;
+      document.getElementById('drinkName').textContent = pick.name;
+      document.getElementById('drinkDesc').textContent = pick.desc;
+    });
+
+    // --- 3. DICE ---
+    const pipMap = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+    let diceCount = 1;
+    const die1 = document.getElementById('die1');
+    const die2 = document.getElementById('die2');
+    const diceResult = document.getElementById('diceResult');
+
+    function buildDie(el, val) {
+      el.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const pip = document.createElement('div');
+        pip.className = 'pip' + (pipMap[val].includes(i) ? ' on' : '');
+        el.appendChild(pip);
+      }
+    }
+    buildDie(die1, 6);
+    buildDie(die2, 1);
+
+    document.getElementById('oneDieBtn').addEventListener('click', e => {
+      diceCount = 1;
+      e.target.classList.add('active');
+      document.getElementById('twoDiceBtn').classList.remove('active');
+      die2.style.display = 'none';
+    });
+    document.getElementById('twoDiceBtn').addEventListener('click', e => {
+      diceCount = 2;
+      e.target.classList.add('active');
+      document.getElementById('oneDieBtn').classList.remove('active');
+      die2.style.display = 'grid';
+    });
+
+    document.getElementById('rollBtn').addEventListener('click', () => {
+      die1.classList.add('rolling');
+      if (diceCount === 2) die2.classList.add('rolling');
+      diceResult.textContent = 'Atılıyor...';
+
+      setTimeout(() => {
+        const v1 = Math.floor(Math.random() * 6) + 1;
+        const v2 = Math.floor(Math.random() * 6) + 1;
+        buildDie(die1, v1);
+        die1.classList.remove('rolling');
+        if (diceCount === 2) {
+          buildDie(die2, v2);
+          die2.classList.remove('rolling');
+          diceResult.textContent = `Toplam: ${v1 + v2} (${v1} + ${v2})`;
+        } else {
+          diceResult.textContent = `Gelen Zar: ${v1}`;
+        }
+      }, 500);
+    });
+
+    // --- 4. KAĞIT UNO ---
+    const unoDeck = [
+      { corner: '+2', badge: '+2', text: 'Sağındaki 2 yudum alır!', sub: 'İstersen birini başkasına devret', theme: '' },
+      { corner: '+4', badge: '+4', text: 'Masa kuralı! Herkes 1 yudum, seçtiğin kişi 4 yudum.', sub: 'Wild Kağıt', theme: 'gold' },
+      { corner: '⇄', badge: '⇄', text: 'Yön Değişti! Sıra diğer tarafa döner.', sub: 'Reverse', theme: 'light' },
+      { corner: '⊘', badge: '⊘', text: 'Sıranı Atla! Ama bir sonraki tur tek elinle iç.', sub: 'Skip', theme: '' },
+      { corner: '★', badge: 'YILDIZ', text: 'İçmeyenler Yıldız shot siparişi konuşur!', sub: 'Kampüs Özel', theme: 'gold' },
+      { corner: 'K', badge: 'KAĞIT', text: 'Herkes bardağını kaldırır: Vamos Bien!', sub: 'Masa Şerefine', theme: 'light' },
+      { corner: 'S', badge: 'SHOT', text: 'Taşkışla, Ayazağa, Santral, Yıldız, Beyazıt, Boun... Birini seç!', sub: 'Shot Ruleti', theme: 'gold' },
+      { corner: '2x', badge: 'ŞELALE', text: 'Sen başlayana kadar herkes içer, senden önce duramazlar.', sub: 'Waterfall', theme: '' },
+      { corner: '?', badge: 'DOĞRULUK', text: 'Masadaki en gizli itirafını söyle ya da 3 yudum al.', sub: 'Cesaret veya Yudum', theme: 'light' },
+      { corner: 'M', badge: 'İKİZ', text: 'Bir arkadaşını seç; 1 tur boyunca o ne zaman içerse sen de iç.', sub: 'Buddy Card', theme: '' },
+      { corner: '0', badge: '0', text: 'Herkes telefonunu masanın ortasına bırakır; ilk bakan turu öder!', sub: 'Anı Yaşa', theme: 'gold' },
+      { corner: '7', badge: '7', text: 'İlk elini kaldıran kurtulur, en son kaldıran 2 yudum alır!', sub: 'Refleks Kartı', theme: 'light' }
+    ];
+
+    function drawUno() {
+      const card = unoDeck[Math.floor(Math.random() * unoDeck.length)];
+      const el = document.getElementById('unoCard');
+      el.className = 'uno-card ' + card.theme;
+      el.style.transform = 'scale(0.95) rotate(-2deg)';
+      setTimeout(() => { el.style.transform = 'scale(1) rotate(0deg)'; }, 120);
+      document.getElementById('unoTop').textContent = card.corner;
+      document.getElementById('unoBottom').textContent = card.corner;
+      document.getElementById('unoBadge').textContent = card.badge;
+      document.getElementById('unoText').textContent = card.text;
+      document.getElementById('unoSub').textContent = card.sub;
+    }
+
+    document.getElementById('drawUnoBtn').addEventListener('click', drawUno);
+    document.getElementById('unoCard').addEventListener('click', drawUno);
+  </script>
+</body>
+</html>
